@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab System Fault Reporter</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; background: #eef2f5; color: #1d2b36; text-align: center; }
+  header { background: #12343b; color: white; padding: 12px; }
+  main { max-width: 600px; margin: auto; padding: 16px; }
+  select, button { font: inherit; padding: 10px; border-radius: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+  .grid button { background: #1d7a4c; color: white; border: 0; cursor: pointer; }
+  .grid button.faulty { background: #b3362c; }
+  ul { padding: 0; list-style: none; }
+  li { background: white; padding: 10px; margin: 6px 0; border-radius: 6px; }
+</style>
+</head>
+<body>
+<header><h1>Lab System Fault Reporter</h1></header>
+<main>
+  <p>Working: <b id="working">20</b> | Faulty: <b id="faulty">0</b></p>
+  <label>Problem:
+    <select id="problem">
+      <option>Not turning on</option>
+      <option>Keyboard or mouse</option>
+      <option>Monitor</option>
+      <option>Internet</option>
+      <option>Software</option>
+    </select>
+  </label>
+  <p>Choose a problem, then tap the PC. Tap a red PC to mark it fixed.</p>
+  <div class="grid" id="grid"></div>
+  <h2>Fault list</h2>
+  <ul id="list"></ul>
+</main>
+
+<script>
+  const grid = document.getElementById('grid');
+  const faults = {};
+
+  function update() {
+    const names = Object.keys(faults);
+    document.getElementById('faulty').textContent = names.length;
+    document.getElementById('working').textContent = 20 - names.length;
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+    names.forEach(function (name) {
+      const item = document.createElement('li');
+      item.textContent = name + ': ' + faults[name];
+      list.appendChild(item);
+    });
+  }
+
+  for (let i = 1; i <= 20; i++) {
+    const pc = document.createElement('button');
+    const name = 'PC ' + i;
+    pc.textContent = name;
+    pc.addEventListener('click', function () {
+      if (faults[name]) {
+        delete faults[name];
+      } else {
+        faults[name] = document.getElementById('problem').value;
+      }
+      pc.classList.toggle('faulty');
+      update();
+    });
+    grid.appendChild(pc);
+  }
+</script>
+</body>
+</html>
